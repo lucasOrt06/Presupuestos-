@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Taller de Orfebrería - Presupuestos</title>
+<style>
+:root{--bg:#f3f3f5;--card:#fff;--text:#19191b;--muted:#74747a;--line:#dedee3;--dark:#19191b;--soft:#eeeef1;--ok:#e9f7ed;--red:#fff0f0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif}
+header{background:#19191b;color:#fff;padding:calc(14px + env(safe-area-inset-top)) 18px 14px;position:sticky;top:0;z-index:20}header h1{margin:0;font-size:23px}header p{margin:3px 0 0;color:#bcbcc2;font-size:13px}
+nav{position:sticky;top:73px;z-index:19;background:#fff;border-bottom:1px solid var(--line);display:flex;gap:8px;padding:10px 14px;overflow:auto}nav button{white-space:nowrap;border:0;border-radius:22px;background:var(--soft);padding:10px 14px;font-weight:750}nav button.active{background:var(--dark);color:#fff}
+main{max-width:1150px;margin:auto;padding:16px}.view{display:none}.view.active{display:block}.layout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(300px,.7fr);gap:16px}.card{background:var(--card);border-radius:20px;padding:17px;margin-bottom:16px;box-shadow:0 3px 15px #0000000a}
+h2{font-size:19px;margin:0 0 14px}h3{font-size:16px;margin:18px 0 8px}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+label{font-size:13px;font-weight:750;display:block;margin:9px 0 5px}input,select,textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;font-size:16px;background:#fff}textarea{min-height:85px}
+.segment{display:grid;grid-template-columns:1fr 1fr;gap:8px}.segment input{display:none}.segment span{display:block;border:1px solid var(--line);padding:13px;text-align:center;border-radius:12px;font-weight:750}.segment input:checked+span{background:var(--dark);color:#fff}
+.checkgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.check{border:1px solid var(--line);border-radius:12px;padding:11px}.check input{width:auto;margin-right:6px}
+button{font:inherit;cursor:pointer}.btn{border:0;border-radius:12px;background:var(--soft);padding:11px 14px;font-weight:750}.dark{background:var(--dark);color:#fff}.red{background:var(--red);color:#a30000}.green{background:var(--ok);color:#176a2d}.wide{width:100%;margin-top:10px}
+.material{border:1px solid var(--line);border-radius:16px;padding:13px;margin:10px 0}.mhead{display:flex;justify-content:space-between;align-items:center}.mgrid{display:grid;grid-template-columns:82px 1fr;gap:11px}.photo{width:82px;height:82px;object-fit:cover;border-radius:12px;background:#eee}.placeholder{display:grid;place-items:center;font-size:34px}
+.total{text-align:right;font-size:26px;font-weight:850;margin-top:15px}.line{display:flex;justify-content:space-between;padding:4px 0}.muted{color:var(--muted);font-size:13px}.toolbar{display:flex;gap:8px;flex-wrap:wrap}
+.catalog{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.tile{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff}.tile img,.tile .ph{width:100%;height:150px;object-fit:cover;background:#eee}.tile .ph{display:grid;place-items:center;font-size:45px}.tilebody{padding:12px}.tile h3{margin:0 0 4px}.tile .toolbar{margin-top:9px}
+.quote{border-top:1px solid var(--line);padding:13px 0;display:flex;justify-content:space-between;gap:10px}.badge{display:inline-block;border-radius:18px;background:var(--soft);padding:5px 9px;font-size:12px;font-weight:750}
+.hidden{display:none!important}.notice{padding:12px;border-radius:13px;background:#f5f5f7;color:#555;font-size:13px}.empty{text-align:center;padding:28px;color:var(--muted)}
+#photoPreview{width:110px;height:110px;object-fit:cover;border-radius:14px;margin-top:8px}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.catalog{grid-template-columns:repeat(2,1fr)}.row3{grid-template-columns:1fr}}
+@media(max-width:500px){.row,.checkgrid{grid-template-columns:1fr}.catalog{grid-template-columns:1fr}}
+@media print{header,nav,.no-print{display:none!important}.view{display:none}.view.active#quote{display:block}.card{box-shadow:none}}
+</style>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#19191b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Orfebrería">
+<link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+<header><h1>Orfebrería</h1><p>Presupuestos · fornituras · materiales · baños</p></header>
+<nav class="no-print">
+<button class="active" data-view="quote">🧾 Presupuesto</button>
+<button data-view="saved">📋 Guardados</button>
+<button data-view="catalog">🔩 Fornituras</button>
+<button data-view="prices">💶 Precios</button>
+</nav>
+
+<main>
+<section id="quote" class="view active">
+<div class="layout">
+<div>
+<div class="card">
+<h2>Datos del cliente</h2>
+<div class="row"><div><label>Nº presupuesto</label><input id="qnum"></div><div><label>Fecha</label><input id="qdate" type="date"></div></div>
+<div class="row"><div><label>Cliente</label><input id="qclient"></div><div><label>Teléfono</label><input id="qphone" type="tel"></div></div>
+<label>Población</label><input id="qtown">
+<label>Tipo de trabajo</label>
+<div class="segment">
+<label><input type="radio" name="qtype" value="Pieza nueva" checked><span>✨ Pieza nueva</span></label>
+<label><input type="radio" name="qtype" value="Arreglo"><span>🔧 Arreglo</span></label>
+</div>
+<div id="repairs" class="hidden">
+<label>Trabajo del arreglo</label>
+<div class="checkgrid">
+<label class="check"><input type="checkbox" value="Fornituras">Fornituras</label>
+<label class="check"><input type="checkbox" value="Soldaduras">Soldaduras</label>
+<label class="check"><input type="checkbox" value="Limpieza">Limpieza</label>
+<label class="check"><input type="checkbox" value="Pulido">Pulido</label>
+<label class="check"><input type="checkbox" value="Ajuste / reparación">Ajuste / reparación</label>
+<label class="check"><input type="checkbox" value="Otros">Otros</label>
+</div>
+</div>
+<label>Descripción</label><textarea id="qdesc" placeholder="Describe la pieza o el trabajo..."></textarea>
+</div>
+
+<div class="card">
+<h2>Materiales</h2>
+<div id="materials"></div>
+<div class="toolbar no-print">
+<button class="btn dark" id="addMaterial">+ Material</button>
+<button class="btn" id="chooseFitting">🔩 Elegir fornitura</button>
+</div>
+</div>
+</div>
+
+<div>
+<div class="card">
+<h2>Presupuesto</h2>
+<div class="segment">
+<label><input type="radio" name="qmode" value="auto" checked><span>⚡ Automático</span></label>
+<label><input type="radio" name="qmode" value="manual"><span>✍️ Manual</span></label>
+</div>
+<div id="autoBox">
+<label>Mano de obra (€)</label><input id="qlabor" type="number" step=".01" min="0" value="0">
+</div>
+<div id="manualBox" class="hidden">
+<label>Precio final (€)</label><input id="qmanual" type="number" step=".01" min="0" value="0">
+</div>
+<label>Presupuesto aproximado (€)</label><input id="qapprox" type="number" step=".01" min="0" placeholder="Opcional">
+<label>Descuento (€)</label><input id="qdiscount" type="number" step=".01" min="0" value="0">
+<div class="notice" style="margin-top:12px">El automático usa tus precios configurados en <b>Precios</b>. Si una fornitura tiene precio propio, usa ese precio.</div>
+<div style="margin-top:12px"><div class="line">Materiales <b id="sumMaterials">0,00 €</b></div><div class="line">Baños <b id="sumBath">0,00 €</b></div><div class="line">Mano de obra <b id="sumLabor">0,00 €</b></div></div>
+<div class="total">Total: <span id="sumTotal">0,00 €</span></div>
+<div class="muted">Beneficio estimado: <b id="sumProfit">0,00 €</b></div>
+<button class="btn dark wide no-print" id="saveQuote">Guardar presupuesto</button>
+<button class="btn wide no-print" id="printQuote">🖨️ Imprimir / Guardar PDF</button>
+</div>
+</div>
+</div>
+</section>
+
+<section id="saved" class="view"><div class="card"><h2>Presupuestos guardados</h2><div id="savedList"></div></div></section>
+
+<section id="catalog" class="view">
+<div class="card">
+<h2>🔩 Mi catálogo de fornituras</h2>
+<div class="notice">Añade una foto, referencia y medidas. La ficha queda guardada en este iPad y puedes incorporarla a cualquier presupuesto.</div>
+<div class="row3">
+<div><label>Nombre</label><input id="fName" placeholder="Ej. Anilla"></div>
+<div><label>Referencia</label><input id="fRef" placeholder="Ej. AN-08"></div>
+<div><label>Material</label><select id="fMetal"><option>Plata</option><option>Oro</option><option>Latón</option><option>Otro</option></select></div>
+</div>
+<div class="row3">
+<div><label>Medidas</label><input id="fSize" placeholder="Ej. 8 × 1 mm"></div>
+<div><label>Precio por unidad (€)</label><input id="fPrice" type="number" min="0" step=".01"></div>
+<div><label>Proveedor</label><input id="fVendor"></div>
+</div>
+<label>Foto de la fornitura</label>
+<input id="fPhoto" type="file" accept="image/*">
+<img id="photoPreview" class="hidden">
+<div class="toolbar" style="margin-top:10px"><button class="btn dark" id="saveFitting">Guardar fornitura</button><button class="btn" id="cancelFitting">Limpiar</button></div>
+</div>
+<div class="card">
+<input id="catalogSearch" placeholder="🔎 Buscar nombre, referencia, material o medida">
+<div id="catalogGrid" class="catalog" style="margin-top:12px"></div>
+</div>
+</section>
+
+<section id="prices" class="view">
+<div class="card">
+<h2>💶 Precios de referencia</h2>
+<div class="notice">Aquí introduces tus precios reales. El cálculo automático los utiliza. Puedes cambiarlos cuando cambien tus proveedores.</div>
+<h3>Metales</h3>
+<div class="row3">
+<div><label>Plata €/g</label><input id="pSilver" type="number" step=".01"></div>
+<div><label>Oro €/g</label><input id="pGold" type="number" step=".01"></div>
+<div><label>Latón €/g</label><input id="pBrass" type="number" step=".01"></div>
+</div>
+<h3>Baños</h3>
+<div class="row3">
+<div><label>Baño de plata (€)</label><input id="pBathSilver" type="number" step=".01"></div>
+<div><label>Baño de oro (€)</label><input id="pBathGold" type="number" step=".01"></div>
+<div><label>Otro baño (€)</label><input id="pBathOther" type="number" step=".01"></div>
+</div>
+<button class="btn dark wide" id="savePrices">Guardar precios</button>
+<h3>Consulta de precios de internet</h3>
+<div class="notice">La app no puede garantizar un precio de internet en tiempo real sin conectar una fuente concreta. Para evitar presupuestos falsos, esta versión usa tus precios guardados. Puedes abrir búsquedas web para comprobarlos y después actualizar aquí el precio.</div>
+<div class="toolbar" style="margin-top:10px">
+<button class="btn" id="webSilver">Buscar plata</button>
+<button class="btn" id="webGold">Buscar oro</button>
+<button class="btn" id="webBath">Buscar baños</button>
+</div>
+</div>
+</section>
+</main>
+
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const money=n=>(Number(n)||0).toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2})+" €";
+const keyFits="orf_fittings_v4", keyQuotes="orf_quotes_v4", keyPrices="orf_prices_v4";
+let fittings=JSON.parse(localStorage.getItem(keyFits)||"[]");
+let quotes=JSON.parse(localStorage.getItem(keyQuotes)||"[]");
+let prices=Object.assign({silver:1,gold:70,brass:.01,bathSilver:15,bathGold:30,bathOther:15},JSON.parse(localStorage.getItem(keyPrices)||"{}"));
+let materials=[]; let editingQuote=null;
+
+function saveLS(){localStorage.setItem(keyFits,JSON.stringify(fittings));localStorage.setItem(keyQuotes,JSON.stringify(quotes));localStorage.setItem(keyPrices,JSON.stringify(prices));}
+function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function uid(){return Date.now()+"_"+Math.random().toString(36).slice(2,8);}
+function show(view){
+ document.querySelectorAll(".view").forEach(x=>x.classList.remove("active"));
+ $(view).classList.add("active");
+ document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x.dataset.view===view));
+ if(view==="saved")renderQuotes(); if(view==="catalog")renderCatalog();
+}
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>show(b.dataset.view)));
+document.querySelectorAll('input[name="qtype"]').forEach(x=>x.addEventListener("change",()=>{$("repairs").classList.toggle("hidden",x.value!=="Arreglo"||!x.checked)}));
+document.querySelectorAll('input[name="qmode"]').forEach(x=>x.addEventListener("change",()=>{let auto=x.value==="auto"&&x.checked;$("autoBox").classList.toggle("hidden",!auto);$("manualBox").classList.toggle("hidden",auto);calculate();}));
+["qlabor","qmanual","qdiscount"].forEach(id=>$(id).addEventListener("input",calculate));
+
+function addMaterial(data){
+ materials.push(Object.assign({id:uid(),name:"",metal:"Plata",weight:0,cost:0,bath:false,bathType:"Baño plata",photo:"",fromFitting:false},data||{}));
+ renderMaterials();
+}
+function materialCost(m){
+ if(Number(m.cost)>0)return Number(m.cost);
+ let rate=m.metal==="Oro"?prices.gold:m.metal==="Plata"?prices.silver:m.metal==="Latón"?prices.brass:0;
+ return (Number(m.weight)||0)*rate;
+}
+function bathCost(m){
+ if(!m.bath)return 0;
+ return m.bathType==="Baño oro"?prices.bathGold:m.bathType==="Baño plata"?prices.bathSilver:prices.bathOther;
+}
+function renderMaterials(){
+ $("materials").innerHTML=materials.length?materials.map((m,i)=>`
+ <div class="material">
+ <div class="mhead"><b>Material ${i+1}</b><button class="btn red no-print" data-del="${m.id}">Eliminar</button></div>
+ <div class="mgrid">
+ ${m.photo?`<img class="photo" src="${m.photo}">`:`<div class="photo placeholder">🔩</div>`}
+ <div>
+ <label>Descripción</label><input data-id="${m.id}" data-field="name" value="${esc(m.name)}" placeholder="Pieza o material">
+ <div class="row">
+ <div><label>Material</label><select data-id="${m.id}" data-field="metal"><option ${m.metal==="Plata"?"selected":""}>Plata</option><option ${m.metal==="Oro"?"selected":""}>Oro</option><option ${m.metal==="Latón"?"selected":""}>Latón</option><option ${m.metal==="Otro"?"selected":""}>Otro</option></select></div>
+ <div><label>Peso (g)</label><input data-id="${m.id}" data-field="weight" type="number" step=".01" value="${m.weight||0}"></div>
+ </div>
+ <label>Coste (€) <span class="muted">si lo dejas en 0, se calcula por gramos</span></label><input data-id="${m.id}" data-field="cost" type="number" step=".01" min="0" value="${m.cost||0}">
+ <label class="check"><input data-id="${m.id}" data-field="bath" type="checkbox" ${m.bath?"checked":""}> Lleva baño</label>
+ <select data-id="${m.id}" data-field="bathType"><option ${m.bathType==="Baño plata"?"selected":""}>Baño plata</option><option ${m.bathType==="Baño oro"?"selected":""}>Baño oro</option><option ${m.bathType==="Otro baño"?"selected":""}>Otro baño</option></select>
+ <div class="muted" style="margin-top:6px">Estimación: ${money(materialCost(m)+bathCost(m))}</div>
+ </div></div></div>`).join(""):'<div class="empty">Añade un material o elige una fornitura.</div>';
+ document.querySelectorAll("#materials [data-field]").forEach(el=>el.addEventListener("input",()=>updateMaterial(el)));
+ document.querySelectorAll("#materials [data-field]").forEach(el=>el.addEventListener("change",()=>updateMaterial(el)));
+ document.querySelectorAll("#materials [data-del]").forEach(el=>el.addEventListener("click",()=>{materials=materials.filter(m=>m.id!==el.dataset.del);renderMaterials();}));
+ calculate();
+}
+function updateMaterial(el){
+ let m=materials.find(x=>x.id===el.dataset.id); if(!m)return;
+ if(el.type==="checkbox")m[el.dataset.field]=el.checked; else m[el.dataset.field]=el.type==="number"?Number(el.value):el.value;
+ calculate();
+}
+function calculate(){
+ let mat=materials.reduce((s,m)=>s+materialCost(m),0), bath=materials.reduce((s,m)=>s+bathCost(m),0), labor=Number($("qlabor").value)||0, disc=Number($("qdiscount").value)||0;
+ let auto=document.querySelector('input[name="qmode"]:checked').value==="auto";
+ let total=auto?Math.max(0,mat+bath+labor-disc):Math.max(0,(Number($("qmanual").value)||0)-disc);
+ $("sumMaterials").textContent=money(mat);$("sumBath").textContent=money(bath);$("sumLabor").textContent=money(labor);$("sumTotal").textContent=money(total);$("sumProfit").textContent=money(total-mat);
+}
+$("addMaterial").addEventListener("click",()=>addMaterial());
+$("chooseFitting").addEventListener("click",()=>show("catalog"));
+function resetQuote(){
+ materials=[]; addMaterial(); editingQuote=null;
+ let d=new Date();$("qdate").value=d.toISOString().slice(0,10);$("qnum").value="P-"+d.getFullYear()+"-"+String(quotes.length+1).padStart(3,"0");
+ ["qclient","qphone","qtown","qdesc","qapprox"].forEach(id=>$(id).value="");$("qlabor").value=0;$("qmanual").value=0;$("qdiscount").value=0;
+ document.querySelector('input[name="qtype"][value="Pieza nueva"]').checked=true;$("repairs").classList.add("hidden");
+ document.querySelector('input[name="qmode"][value="auto"]').checked=true;$("autoBox").classList.remove("hidden");$("manualBox").classList.add("hidden");calculate();
+}
+$("saveQuote").addEventListener("click",()=>{
+ let mat=materials.reduce((s,m)=>s+materialCost(m),0),bath=materials.reduce((s,m)=>s+bathCost(m),0),labor=Number($("qlabor").value)||0,disc=Number($("qdiscount").value)||0;
+ let auto=document.querySelector('input[name="qmode"]:checked').value==="auto";
+ let total=auto?Math.max(0,mat+bath+labor-disc):Math.max(0,(Number($("qmanual").value)||0)-disc);
+ let q={id:editingQuote||uid(),num:$("qnum").value,date:$("qdate").value,client:$("qclient").value,phone:$("qphone").value,town:$("qtown").value,type:document.querySelector('input[name="qtype"]:checked').value,repairs:[...document.querySelectorAll("#repairs input:checked")].map(x=>x.value),desc:$("qdesc").value,approx:Number($("qapprox").value)||0,mode:auto?"auto":"manual",labor,discount:disc,total,materials:JSON.parse(JSON.stringify(materials)),status:"Pendiente"};
+ let idx=quotes.findIndex(x=>x.id===q.id);if(idx>=0)quotes[idx]=q;else quotes.unshift(q);saveLS();alert("Presupuesto guardado correctamente.");renderQuotes();
+});
+$("printQuote").addEventListener("click",()=>window.print());
+
+function renderQuotes(){
+ $("savedList").innerHTML=quotes.length?quotes.map(q=>`<div class="quote"><div><b>${esc(q.num)}</b> · ${esc(q.client||"Sin cliente")}<br><span class="muted">${esc(q.town||"")} · ${esc(q.type)} · ${money(q.total)}</span></div><div class="toolbar"><span class="badge">${esc(q.status)}</span><button class="btn" data-open="${q.id}">Abrir</button><button class="btn red" data-delete-q="${q.id}">Eliminar</button></div></div>`).join(""):'<div class="empty">No hay presupuestos guardados.</div>';
+ document.querySelectorAll("[data-open]").forEach(b=>b.addEventListener("click",()=>loadQuote(b.dataset.open)));
+ document.querySelectorAll("[data-delete-q]").forEach(b=>b.addEventListener("click",()=>{if(confirm("¿Eliminar presupuesto?")){quotes=quotes.filter(q=>q.id!==b.dataset.deleteQ);saveLS();renderQuotes();}}));
+}
+function loadQuote(id){
+ let q=quotes.find(x=>x.id===id);if(!q)return;editingQuote=q.id;
+ $("qnum").value=q.num;$("qdate").value=q.date;$("qclient").value=q.client;$("qphone").value=q.phone;$("qtown").value=q.town;$("qdesc").value=q.desc;$("qapprox").value=q.approx||0;$("qlabor").value=q.labor||0;$("qmanual").value=q.mode==="manual"?q.total:0;$("qdiscount").value=q.discount||0;
+ document.querySelector(`input[name="qtype"][value="${q.type}"]`).checked=true;$("repairs").classList.toggle("hidden",q.type!=="Arreglo");document.querySelectorAll("#repairs input").forEach(x=>x.checked=q.repairs.includes(x.value));
+ document.querySelector(`input[name="qmode"][value="${q.mode}"]`).checked=true;$("autoBox").classList.toggle("hidden",q.mode!=="auto");$("manualBox").classList.toggle("hidden",q.mode==="auto");
+ materials=JSON.parse(JSON.stringify(q.materials||[]));renderMaterials();show("quote");
+}
+$("cancelFitting").addEventListener("click",()=>{["fName","fRef","fSize","fPrice","fVendor"].forEach(id=>$(id).value="");$("fPhoto").value="";$("photoPreview").classList.add("hidden");$("photoPreview").src=""});
+$("fPhoto").addEventListener("change",()=>{
+ let f=$("fPhoto").files[0];if(!f)return;let r=new FileReader();r.onload=()=>{$("photoPreview").src=r.result;$("photoPreview").classList.remove("hidden")};r.readAsDataURL(f);
+});
+$("saveFitting").addEventListener("click",()=>{
+ let name=$("fName").value.trim();if(!name){alert("Pon un nombre a la fornitura.");return}
+ let finish=photo=>{fittings.unshift({id:uid(),name,ref:$("fRef").value.trim(),metal:$("fMetal").value,size:$("fSize").value.trim(),price:Number($("fPrice").value)||0,vendor:$("fVendor").value.trim(),photo:photo||""});saveLS();$("cancelFitting").click();renderCatalog();alert("Fornitura guardada.");};
+ let file=$("fPhoto").files[0];if(file){let r=new FileReader();r.onload=()=>finish(r.result);r.readAsDataURL(file)}else finish("");
+});
+$("catalogSearch").addEventListener("input",renderCatalog);
+function renderCatalog(){
+ let s=$("catalogSearch").value.toLowerCase().trim();
+ let arr=fittings.filter(f=>(f.name+" "+f.ref+" "+f.metal+" "+f.size+" "+f.vendor).toLowerCase().includes(s));
+ $("catalogGrid").innerHTML=arr.length?arr.map(f=>`<div class="tile">${f.photo?`<img src="${f.photo}">`:`<div class="ph">🔩</div>`}<div class="tilebody"><h3>${esc(f.name)}</h3><div class="muted">${esc(f.ref)} · ${esc(f.metal)}</div><div>${esc(f.size||"Sin medidas")}</div><div class="money">${money(f.price)} / ud.</div><div class="muted">${esc(f.vendor||"")}</div><div class="toolbar"><button class="btn dark" data-use="${f.id}">Añadir</button><button class="btn red" data-del-f="${f.id}">×</button></div></div></div>`).join(""):'<div class="empty" style="grid-column:1/-1">No hay fornituras guardadas.</div>';
+ document.querySelectorAll("[data-use]").forEach(b=>b.addEventListener("click",()=>{let f=fittings.find(x=>x.id===b.dataset.use);if(!f)return;addMaterial({name:f.name+" · "+f.ref,metal:f.metal,weight:0,cost:f.price,bath:false,bathType:"Baño plata",photo:f.photo,fromFitting:true});show("quote");}));
+ document.querySelectorAll("[data-del-f]").forEach(b=>b.addEventListener("click",()=>{if(confirm("¿Eliminar esta fornitura?")){fittings=fittings.filter(x=>x.id!==b.dataset.delF);saveLS();renderCatalog();}}));
+}
+function loadPrices(){
+ $("pSilver").value=prices.silver;$("pGold").value=prices.gold;$("pBrass").value=prices.brass;$("pBathSilver").value=prices.bathSilver;$("pBathGold").value=prices.bathGold;$("pBathOther").value=prices.bathOther;
+}
+$("savePrices").addEventListener("click",()=>{
+ prices={silver:Number($("pSilver").value)||0,gold:Number($("pGold").value)||0,brass:Number($("pBrass").value)||0,bathSilver:Number($("pBathSilver").value)||0,bathGold:Number($("pBathGold").value)||0,bathOther:Number($("pBathOther").value)||0};saveLS();calculate();alert("Precios guardados y aplicados al presupuesto.");
+});
+$("webSilver").addEventListener("click",()=>window.open("https://www.google.com/search?q=precio+plata+por+gramo+España+hoy","_blank"));
+$("webGold").addEventListener("click",()=>window.open("https://www.google.com/search?q=precio+oro+por+gramo+España+hoy","_blank"));
+$("webBath").addEventListener("click",()=>window.open("https://www.google.com/search?q=baño+oro+plata+joyeria+precio","_blank"));
+
+function init(){
+ let d=new Date();$("qdate").value=d.toISOString().slice(0,10);$("qnum").value="P-"+d.getFullYear()+"-"+String(quotes.length+1).padStart(3,"0");loadPrices();addMaterial();calculate();
+}
+init();
+})();
+</script>
+</body>
+</html>
